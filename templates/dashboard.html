@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="row mb-4">
+  <div class="col">
+    <h4><i class="bi bi-folder2-open text-primary"></i> My Encrypted Files</h4>
+    <p class="text-secondary mb-0">All files are encrypted with AES-256 using your personal key.</p>
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+      <i class="bi bi-upload"></i> Upload File
+    </button>
+  </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row mb-4 g-3">
+  <div class="col-md-4">
+    <div class="card p-3 text-center">
+      <div style="font-size:2rem; color:#7c83ff;">{{ files|length }}</div>
+      <div class="text-secondary">Total Files</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 text-center">
+      <div style="font-size:2rem; color:#4caf88;"><i class="bi bi-shield-check"></i></div>
+      <div class="text-secondary">AES-256 Encrypted</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 text-center">
+      <div style="font-size:2rem; color:#ffb347;"><i class="bi bi-key-fill"></i></div>
+      <div class="text-secondary">Personal Key Active</div>
+    </div>
+  </div>
+</div>
+
+<!-- File Table -->
+<div class="card">
+  <div class="card-body p-0">
+    {% if files %}
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th class="ps-4">File Name</th>
+          <th>Size</th>
+          <th>Status</th>
+          <th>Uploaded At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for file in files %}
+        <tr>
+          <td class="ps-4"><i class="bi bi-file-earmark-lock2 text-primary"></i> {{ file.original_name }}</td>
+          <td>{{ (file.file_size / 1024) | round(1) }} KB</td>
+          <td><span class="badge-enc"><i class="bi bi-lock-fill"></i> Encrypted</span></td>
+          <td class="text-secondary">{{ file.uploaded_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-5 text-secondary">
+      <i class="bi bi-inbox" style="font-size:3rem;"></i>
+      <p class="mt-2">No files uploaded yet. Click <strong>Upload File</strong> to get started.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="background:#1a1d27; border:1px solid #2e3250;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title"><i class="bi bi-shield-lock text-primary"></i> Upload & Encrypt File</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="/upload" enctype="multipart/form-data">
+        <div class="modal-body">
+          <p class="text-secondary small">Your file will be encrypted with AES-256 before being stored.</p>
+          <input type="file" name="file" class="form-control" required/>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-lock-fill"></i> Encrypt & Upload</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
